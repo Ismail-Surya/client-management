@@ -46,7 +46,7 @@ export interface ClientRequest {
     panNumber: string;
 }
 
-export interface FieldErrors {
+export type FieldErrors = {
     [field: string]: string;
 }
 

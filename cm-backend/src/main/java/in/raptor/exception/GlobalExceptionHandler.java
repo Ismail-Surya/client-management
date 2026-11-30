@@ -88,7 +88,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.INTERNAL_SERVER_ERROR.value(),
 				"Internal Server Error",
 				// "An unexpected error occurred",
-				// exc.getMessage(),
+				exc.getMessage(),
 				request.getDescription(false).replace("uri=", "")));
 	}
 	

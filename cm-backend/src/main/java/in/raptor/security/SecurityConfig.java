@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -73,6 +74,7 @@ public class SecurityConfig {
 						"Forbidden", "You do not have permission to access this resource"))
 			.and()
 			.authorizeRequests()
+			.antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.antMatchers(
 						"/api/auth/login",
 						"/api/auth/register",
@@ -89,7 +91,7 @@ public class SecurityConfig {
 	}
 	
 	@Bean
-	public CorsConfigurationSource configurationSource () {
+	public CorsConfigurationSource corsConfigurationSource () {
 		CorsConfiguration config = new CorsConfiguration();
 		
 		config.setAllowedOrigins(List.of("http://localhost:5173"));

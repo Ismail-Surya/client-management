@@ -15,7 +15,7 @@ export function ProtectedRoute({ children } : { children: ReactNode }) {
         // Preserve the intended destination in state so the login page
         // can redirect back after a successful login
 
-        return <Navigate to = "/login" state = {{ location }} replace />;
+        return <Navigate to = "/login" state = {{ from: location }} replace />;
     }
 
     return <>{ children }</>

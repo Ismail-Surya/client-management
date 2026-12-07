@@ -52,7 +52,7 @@ export type FieldErrors = {
 
 export interface ApiError {
     timestamp: string;
-    status: string;
+    status: number;
     error: string;
     message: string;
     path: string;

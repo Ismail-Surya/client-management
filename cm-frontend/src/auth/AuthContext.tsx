@@ -26,7 +26,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const refresh = authStorage.getRefresh();
 
-    if (!refresh) return;
+    if (!refresh) {
+      setLoading(false);
+      return;
+    }
 
     // If we cached the user, restore it immediately for a fast first paint.
 

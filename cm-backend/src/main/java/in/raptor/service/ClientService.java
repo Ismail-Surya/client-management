@@ -81,7 +81,7 @@ public class ClientService {
 		
 		Client saved = clientRepository.save(client);
 		
-		return ClientResponse.from(client);
+		return ClientResponse.from(saved);
 	}
 	
 	@PreAuthorize("hasAuthority('GROUP_DELETE')")

@@ -21,7 +21,7 @@ export function parseApiError (err: unknown): ParsedApiError {
 
         return {
             message: data.message ?? "Request failed",
-            fieldErrors: data.FieldErrors ?? {},
+            fieldErrors: data.fieldErrors ?? {},
         }
     }
 

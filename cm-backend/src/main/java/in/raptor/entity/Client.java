@@ -37,7 +37,7 @@ public class Client {
 	
 	@NotBlank
 	@Email
-	@Size(max = 50)
+	@Size(max = 100)
 	@Column(nullable = false, length = 100)
 	private String email;
 	

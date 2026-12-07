@@ -83,7 +83,7 @@ export function RegisterPage () {
                         autoComplete = "email"
                     />
                     { fieldErrors.email && (
-                        <span className="field-error">{ fieldError.email }</span>
+                        <span className="field-error">{ fieldErrors.email }</span>
                     ) }
                 </label>
 
@@ -96,7 +96,7 @@ export function RegisterPage () {
                         required
                         minLength = {8}
                         maxLength = {72}
-                        auto-complete = "new-password"
+                        autoComplete = "new-password"
                     />
                     { fieldErrors.password && (
                         <span className="field-error">{ fieldErrors.password }</span>

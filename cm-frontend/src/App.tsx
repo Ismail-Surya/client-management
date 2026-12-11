@@ -12,6 +12,7 @@ import { ClientCreatePage } from "./pages/ClientCreatePage";
 import { ClientUpdatePage } from "./pages/ClientUpdatePage";
 import { ClientDeletePage } from "./pages/ClientDeletePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { Layout } from "./components/Layout";
 
 export default function App() {
   return (
@@ -21,6 +22,14 @@ export default function App() {
           {/* Public */}
           <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
           <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
+
+          { /* Protected shell: navbar renders once for all authenticated pages */ }
+
+          <Route element = {
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }>
 
           {/* Protected: any authenticated user */}
           <Route
@@ -65,6 +74,7 @@ export default function App() {
               </GroupRoute>
             }
           />
+          </Route>
 
           {/* Defaults */}
           <Route path="/" element={<Navigate to="/clients" replace />} />

@@ -23,57 +23,31 @@ export default function App() {
           <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
           <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
 
-          { /* Protected shell: navbar renders once for all authenticated pages */ }
-
-          <Route element = {
-            <ProtectedRoute>
-              <Layout />
-            </ProtectedRoute>
-          }>
-
-          {/* Protected: any authenticated user */}
+          {/* Protected shell: navbar renders once for all authenticated pages */}
           <Route
-            path="/clients"
             element={
               <ProtectedRoute>
-                <ClientListPage />
+                <Layout />
               </ProtectedRoute>
             }
-          />
-          <Route
-            path="/clients/:id"
-            element={
-              <ProtectedRoute>
-                <ClientDetailsPage />
-              </ProtectedRoute>
-            }
-          />
+          >
+            {/* Any authenticated user */}
+            <Route path="/clients" element={<ClientListPage />} />
+            <Route path="/clients/:id" element={<ClientDetailsPage />} />
 
-          {/* Protected + gated by group */}
-          <Route
-            path="/clients/create"
-            element={
-              <GroupRoute group="create">
-                <ClientCreatePage />
-              </GroupRoute>
-            }
-          />
-          <Route
-            path="/clients/:id/edit"
-            element={
-              <GroupRoute group="update">
-                <ClientUpdatePage />
-              </GroupRoute>
-            }
-          />
-          <Route
-            path="/clients/:id/delete"
-            element={
-              <GroupRoute group="delete">
-                <ClientDeletePage />
-              </GroupRoute>
-            }
-          />
+            {/* Group-gated (outer guard already handled auth) */}
+            <Route
+              path="/clients/create"
+              element={<GroupRoute group="create"><ClientCreatePage /></GroupRoute>}
+            />
+            <Route
+              path="/clients/:id/edit"
+              element={<GroupRoute group="update"><ClientUpdatePage /></GroupRoute>}
+            />
+            <Route
+              path="/clients/:id/delete"
+              element={<GroupRoute group="delete"><ClientDeletePage /></GroupRoute>}
+            />
           </Route>
 
           {/* Defaults */}

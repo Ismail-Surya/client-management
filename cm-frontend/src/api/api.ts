@@ -68,7 +68,7 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Don't attempt refresh for auth endpoints — a 401 there means
+    // Don't attempt refresh for auth endpoints - a 401 there means
     // bad credentials or an expired/revoked refresh token.
     if (isAuthEndpoint(originalRequest.url)) {
       if (originalRequest.url?.includes("/auth/refresh")) {

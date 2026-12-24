@@ -39,7 +39,7 @@ public class JwtService {
 		
 		Date expiry = new Date(now.getTime() + jwtProperties.getAccessExpirationMs());
 		
-		List<String> groups = user.getAuthorities().stream()
+		List<String> groups = user.getEffectiveAuthorities().stream()
 				.map(a -> a.getName())
 				.collect(Collectors.toList());
 		

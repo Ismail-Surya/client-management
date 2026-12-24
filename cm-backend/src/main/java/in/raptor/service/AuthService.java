@@ -1,7 +1,6 @@
 package in.raptor.service;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,12 +17,12 @@ import in.raptor.dto.LogoutRequest;
 import in.raptor.dto.RefreshRequest;
 import in.raptor.dto.RegisterRequest;
 import in.raptor.dto.UserResponse;
-import in.raptor.entity.Authority;
 import in.raptor.entity.RefreshToken;
+import in.raptor.entity.Role;
 import in.raptor.entity.User;
 import in.raptor.exception.DuplicateResourceException;
 import in.raptor.exception.TokenRefreshException;
-import in.raptor.repository.AuthorityRepository;
+import in.raptor.repository.RoleRepository;
 import in.raptor.repository.UserRepository;
 import in.raptor.security.JwtProperties;
 import in.raptor.security.JwtService;
@@ -31,22 +30,21 @@ import in.raptor.security.JwtService;
 @Service
 public class AuthService {
 
-	public static final List <String> DEFAULT_REGISTRATION_GROUPS =
-			List.of("read", "create", "update", "delete");
+	public static final String DEFAULT_REGISTRATION_ROLE = "VIEWER";
 	
 	private final UserRepository userRepository;
-	private final AuthorityRepository authorityRepository;
+	private final RoleRepository roleRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager authenticationManager;
 	private final JwtService jwtService;
 	private final JwtProperties jwtProperties;
 	private final RefreshTokenService refreshTokenService;
 	
-	public AuthService(UserRepository userRepository, AuthorityRepository authorityRepository,
+	public AuthService(UserRepository userRepository, RoleRepository roleRepository,
 			PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService,
 			JwtProperties jwtProperties, RefreshTokenService refreshTokenService) {
 		this.userRepository = userRepository;
-		this.authorityRepository = authorityRepository;
+		this.roleRepository = roleRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
 		this.jwtService = jwtService;
@@ -70,7 +68,8 @@ public class AuthService {
 		user.setEmail(request.email());
 		user.setPassword(passwordEncoder.encode(request.password()));
 		user.setEnabled(true);
-		user.setAuthorities(resolveDefaultGroups());
+		
+		user.setRoles(resolveDefaultRole());
 		
 		User saved = userRepository.save(user);
 		
@@ -78,6 +77,15 @@ public class AuthService {
 		
 	}
 	
+	private Set<Role> resolveDefaultRole() {
+		Role viewer = roleRepository.findByName(DEFAULT_REGISTRATION_ROLE)
+						.orElseThrow(() -> new IllegalStateException("Required role is missing in DB: " + DEFAULT_REGISTRATION_ROLE + ". Is DataInitializer running?"));
+		
+		Set <Role> roles = new HashSet<>();
+		roles.add(viewer);
+		return roles;
+	}
+
 	@Transactional
 	public AuthResponse login (LoginRequest request) {
 		Authentication authentication = authenticationManager.authenticate(
@@ -115,21 +123,6 @@ public class AuthService {
 		RefreshToken refreshToken = refreshTokenService.issueForUser(user);
 		
 		return AuthResponse.of(accessToken, refreshToken.getToken(), jwtProperties.getAccessExpirationMs(), jwtProperties.getRefreshExpirationMs(), UserResponse.from(user));
-	}
-
-	private Set<Authority> resolveDefaultGroups() {
-		Set <Authority> authorities = new HashSet<>();
-		
-		for (String name: DEFAULT_REGISTRATION_GROUPS) {
-			Authority authority = authorityRepository.findByName(name)
-					.orElseThrow(() -> new IllegalStateException(
-							"Required authority is missing in DB: " + name
-							+ ". Is DataInitializer running?"));
-			
-			authorities.add(authority);
-		}
-		
-		return authorities;
 	}
 	
 }

@@ -1,5 +1,6 @@
 package in.raptor.entity;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -59,7 +60,15 @@ public class User {
 			joinColumns = @JoinColumn(name = "user_id"),
 			inverseJoinColumns = @JoinColumn(name = "authority_id")
 			)
-	private Set <Authority> authorities;
+	private Set <Authority> authorities = new HashSet <>();
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@JoinTable(
+				name = "user_roles",
+				joinColumns = @JoinColumn(name = "user_id"),
+				inverseJoinColumns = @JoinColumn(name = "role_id")
+			)
+	private Set <Role> roles = new HashSet <>();
 
 	public User() {
 	}
@@ -79,8 +88,26 @@ public class User {
 		this.enabled = enabled;
 	}
 	
+	public Set <Authority> getEffectiveAuthorities () {
+		Set <Authority> effective = new HashSet <>();
+		
+		if (this.authorities != null) {
+			effective.addAll(this.authorities);
+		}
+		
+		if (this.roles != null) {
+			for (Role role: this.roles) {
+				if (role.getAuthorities() != null) {
+					effective.addAll(role.getAuthorities());
+				}
+			}
+		}
+		
+		return effective;
+	}
+	
 	public Set <GrantedAuthority> toGrantedAuthorities () {
-		return this.authorities.stream()
+		return this.getEffectiveAuthorities().stream()
 				.map(Authority::toGrantedAuthority)
 				.collect(Collectors.toSet());
 	}
@@ -130,9 +157,17 @@ public class User {
 	}
 
 	public void setAuthorities(Set<Authority> authorities) {
-		this.authorities = authorities;
+		this.authorities = authorities != null ? authorities : new HashSet <>();
 	}
 	
+	public Set<Role> getRoles() {
+		return roles;
+	}
+
+	public void setRoles(Set<Role> roles) {
+		this.roles = roles != null ? roles : new HashSet <>();
+	}
+
 	@Override
 	public boolean equals (Object o) {
 		if (this == o) return true;
@@ -150,9 +185,14 @@ public class User {
 	}
 
 	@Override
-	public String toString() {
-		return "User [id=" + id + ", username=" + username + ", email=" + email + ", password=" + password
-				+ ", enabled=" + enabled + ", authorities=" + authorities + "]";
-	}
+    public String toString() {
+            return "User [id=" + id
+                            + ", username=" + username
+                            + ", email=" + email
+                            + ", enabled=" + enabled
+                            + ", directAuthorities=" + (authorities != null ? authorities.size() : 0)
+                            + ", roles=" + (roles != null ? roles.size() : 0)
+                            + "]";
+    }
 	
 }

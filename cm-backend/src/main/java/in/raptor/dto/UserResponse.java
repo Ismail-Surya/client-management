@@ -15,7 +15,7 @@ public record UserResponse(
 ) {
 	
 	public static UserResponse from (User user) {
-		Set <String> groups = user.getAuthorities().stream()
+		Set <String> groups = user.getEffectiveAuthorities().stream()
 				.map(a -> a.getName().toLowerCase())
 				.collect(Collectors.toSet());
 		
